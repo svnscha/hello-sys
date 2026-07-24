@@ -1,0 +1,31 @@
+{
+    "version": 4,
+    "configurations": [
+        {
+            // Kernel driver (src/hello.c): points IntelliSense at the NuGet-delivered
+            // WDK headers restored by Restore-Wdk.ps1 into ./packages. If the package
+            // versions in packages.config change, refresh the paths below (the SDK
+            // version folder is printed by CMake as "WDK (NuGet) SDK version: ...").
+            "name": "Kernel (sys)",
+            "intelliSenseMode": "windows-msvc-x64",
+            "cStandard": "c17",
+            "defines": [
+                "_AMD64_",
+                "AMD64",
+                "_WIN64",
+                "_KERNEL_MODE",
+                "NTDDI_VERSION=0x0A000000",
+                "_WIN32_WINNT=0x0A00",
+                "WINVER=0x0A00",
+                "DBG=1"
+            ],
+            "includePath": [
+                "${workspaceFolder}/packages/Microsoft.Windows.WDK.x64.10.0.26100.6584/c/Include/10.0.26100.0/km",
+                "${workspaceFolder}/packages/Microsoft.Windows.WDK.x64.10.0.26100.6584/c/Include/10.0.26100.0/km/crt",
+                "${workspaceFolder}/packages/Microsoft.Windows.WDK.x64.10.0.26100.6584/c/Include/10.0.26100.0/shared",
+                "${workspaceFolder}/packages/Microsoft.Windows.SDK.CPP.10.0.26100.7705/c/Include/10.0.26100.0/shared",
+                "${workspaceFolder}/packages/Microsoft.Windows.SDK.CPP.10.0.26100.7705/c/Include/10.0.26100.0/um"
+            ]
+        }
+    ]
+}

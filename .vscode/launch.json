@@ -1,0 +1,47 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        /*
+            Set 'host' to your target VM (ssh, key auth, admin user) and match the
+            connectionString to its `bcdedit /dbgsettings`. The 'hello' service must be
+            registered there once - the path does not have to exist yet:
+                sc.exe create hello type= kernel binPath= C:\hello.sys
+
+            F5 then runs the target hooks: beforeSession signs and deploys the driver
+            (scripts that ship with the extension, see ${dbgengScripts}),
+            afterConfigurationDone starts the service once breakpoints are armed so
+            DriverEntry hits, afterSessionEnd stops it again. Every hook is just a
+            PowerShell command line - replace any of them with your own scripts as needed.
+
+            No 'dbgengPath': the adapter finds the installed Debugging Tools for Windows.
+        */
+        {
+            "name": "Debug (Kernel Attach)",
+            "type": "dbgeng",
+            "request": "attach",
+            "kernel": true,
+            "connectionString": "net:port=50005,key=1.2.3.4",
+            "symbolPath": [
+                "srv*C:\\Symbols*https://msdl.microsoft.com/download/symbols",
+                "${workspaceFolder}/build/Debug"
+            ],
+            "preLaunchTask": "Build Driver",
+            "stopAtEntry": false,
+            "target": {
+                "host": "main.kernelbox.svnscha.coder",
+                "hooks": {
+                    "beforeSession": [
+                        "${dbgengScripts}/Sign-Driver.ps1 -Binary '${workspaceFolder}/build/Debug/hello.sys' -CertSubject 'CN=hello-sys-test-signer' -OutCertificate '${workspaceFolder}/build/Debug/hello-sys-test-signer.cer' -SigntoolGlob '${workspaceFolder}/packages/Microsoft.Windows.WDK.x64.*/c/bin/*/x64/signtool.exe'",
+                        "${dbgengScripts}/Deploy-Binary.ps1 -HostName '${host}' -Binary '${workspaceFolder}/build/Debug/hello.sys' -CertificateFile '${workspaceFolder}/build/Debug/hello-sys-test-signer.cer' -ServiceName hello -CheckTestSigning"
+                    ],
+                    "afterConfigurationDone": [
+                        "${dbgengScripts}/Start-RemoteService.ps1 -HostName '${host}' -ServiceName hello"
+                    ],
+                    "afterSessionEnd": [
+                        "${dbgengScripts}/Stop-RemoteService.ps1 -HostName '${host}' -ServiceName hello"
+                    ]
+                }
+            }
+        }
+    ]
+}

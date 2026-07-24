@@ -1,0 +1,25 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        // Runs automatically before "Debug (Kernel Attach)" (preLaunchTask).
+        // Signing, deployment and loading the driver are the launch
+        // configuration's target hooks; this only builds.
+        {
+            "label": "Build Driver",
+            "type": "shell",
+            "command": "pwsh",
+            "args": [
+                "-NoProfile",
+                "-Command",
+                "if (-not (Test-Path '${workspaceFolder}/build/CMakeCache.txt')) { cmake -S '${workspaceFolder}' -B '${workspaceFolder}/build' -G 'Visual Studio 17 2022' -A x64 }; cmake --build '${workspaceFolder}/build' --config Debug"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": [
+                "$msCompile"
+            ]
+        }
+    ]
+}

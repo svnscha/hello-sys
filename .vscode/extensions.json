@@ -1,0 +1,6 @@
+{
+    "recommendations": [
+        "svnscha.vscode-dap-dbgeng",
+        "ms-vscode.cpptools"
+    ]
+}
